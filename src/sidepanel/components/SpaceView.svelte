@@ -84,7 +84,7 @@
   .clear:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
   .item { display: flex; align-items: center; width: 100%; height: 32px; border-radius: 7px; color: var(--muted); font-size: 13px; }
   .item:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
-  .item.active { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--space) 16%, transparent); }
+  .item.active { color: var(--text); font-weight: 400; background: color-mix(in srgb, var(--space) 16%, transparent); }
   .open { flex: 1; min-width: 0; height: 100%; display: flex; gap: 9px; align-items: center; padding: 0 10px;
     border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-align: left; }
   .open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

@@ -144,10 +144,14 @@
   .folder.sub { font-size: 12px; font-weight: 500; }
   .folder.sub .chev { font-size: 12px; }
   .chev.lead { margin-left: 10px; }
+  /* 親フォルダはフォルダの色を薄く敷き、ブックマークと見分けやすくする。上に少し間をあける */
+  .folder:not(.sub) { background: color-mix(in srgb, var(--c) 14%, transparent); margin-top: 6px; }
+  .folder:not(.sub):first-child { margin-top: 0; }
+  .folder:not(.sub):hover { background: color-mix(in srgb, var(--c) 22%, transparent); }
   .count { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 400; }
 
   .bm { color: var(--muted); }
-  .bm.open { color: var(--text); font-weight: 600; }
+  .bm.open { color: var(--text); font-weight: 400; }
   .bm.active { background: color-mix(in srgb, var(--space) 16%, transparent); }
   .close { flex: none; width: 26px; height: 26px; margin-right: 3px; padding: 0; border: 0; border-radius: 6px;
     background: transparent; color: var(--muted); font-size: 16px; line-height: 1; visibility: hidden; }
@@ -160,7 +164,7 @@
     height: 2px; border-radius: 1px; background: var(--accent); }
   .drop-before::before { top: -1px; }
   .drop-after::after { bottom: -1px; }
-  .drop-into { background: color-mix(in srgb, var(--accent) 22%, transparent); outline: 1px solid var(--accent); }
+  .row.drop-into.drop-into { background: color-mix(in srgb, var(--accent) 22%, transparent); outline: 1px solid var(--accent); }
   .end { height: 8px; border-radius: 6px; }
   .end.dragging { height: 30px; }
   .end.hot { background: color-mix(in srgb, var(--accent) 18%, transparent); }
