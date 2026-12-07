@@ -126,7 +126,7 @@
 <style>
   /* 字下げは1段 16px。フォルダの色は、▸ の色と、中身の左に引く縦線で表す（■のアイコンは使わない） */
   .row { --indent: 16px; position: relative; display: flex; align-items: center; height: 32px; border-radius: 7px;
-    padding-left: calc(var(--d) * var(--indent)); font-size: 12px; }
+    padding-left: calc(var(--d) * var(--indent)); font-size: 13px; }
   .row:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
   .label { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 9px; padding: 0 10px;
     border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-align: left; }
@@ -141,7 +141,7 @@
     color: var(--c); transition: transform 0.15s ease; }
   .chev.open { transform: rotate(90deg); }
   /* サブフォルダは一段小さく、細く */
-  .folder.sub { font-size: 11px; font-weight: 500; }
+  .folder.sub { font-size: 12px; font-weight: 500; }
   .folder.sub .chev { font-size: 12px; }
   .chev.lead { margin-left: 10px; }
   .count { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 400; }

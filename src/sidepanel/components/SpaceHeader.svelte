@@ -38,7 +38,7 @@
 
 <style>
   .head { position: relative; padding: 2px 0 4px; }
-  .name { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; font-size: 13px;
+  .name { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; font-size: 14px;
     font-weight: 700; padding: 6px 10px; max-width: 100%; }
   .name .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .name:hover:not(.editing) { background: color-mix(in srgb, var(--text) 7%, transparent); }
