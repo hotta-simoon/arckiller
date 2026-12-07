@@ -9,12 +9,8 @@ Chrome のサイドパネルに、Arc のような「スペースの切り替え
 
 前提：Node.js（v20 以上）と git。Chrome に同じ Google アカウントでログインし、ブックマークの同期をオンにしておく。
 
-リポジトリは非公開なので、先に GitHub CLI でログインしておく（GitHub はパスワードでの clone を受け付けない）。
-
 ```bash
-brew install gh      # Mac。Windows は winget install GitHub.cli
-gh auth login        # GitHub.com → HTTPS → Git の認証にも使う: Yes → ブラウザでログイン
-gh repo clone hotta-simoon/arckiller
+git clone https://github.com/hotta-simoon/arckiller.git
 cd arckiller
 npm install
 npm run build
