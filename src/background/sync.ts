@@ -1,13 +1,13 @@
 // ブックマーク側の変化（パネルでもブックマークマネージャでも）に、色・開閉・タブの状態を追従させる（F-03）
-import { getSpaceTrees } from '../lib/bookmarks';
+import { getSpaceTrees, getSpacesData } from '../lib/bookmarks';
 import { assignMissingSpaceColors } from '../lib/colors';
 import { removePath, renamePath, splitPath } from '../lib/logic/paths';
-import { diffPaths, folderPaths, indexBookmarks } from '../lib/logic/tree';
+import { FAVORITES, diffPaths, folderPaths, indexBookmarks } from '../lib/logic/tree';
 import { getLocal, getSync, setLocal, setSync } from '../lib/storage';
 import { activeSpaceOf, retryWhileLocked, switchSpace } from './spaces';
 
 export async function syncBookmarks() {
-  const trees = await getSpaceTrees();
+  const { spaces: trees, favorites } = await getSpacesData();
   const names = trees.map((s) => s.title);
   const next = folderPaths(trees);
   const prev = await getLocal('pathById');
@@ -41,12 +41,17 @@ export async function syncBookmarks() {
   }
 
   // 3) ブックマークが別スペースへ移ったら、紐付いたタブもそのスペースへ
-  const bms = indexBookmarks(trees);
+  // Favorites に入れたら固定タブに、Favorites から出したら固定を外す
+  const bms = indexBookmarks(trees, favorites);
   const regroup = new Set<number>();
   let moved = false;
-  for (const r of Object.values(tabs)) {
+  for (const [id, r] of Object.entries(tabs)) {
     const bm = r.bookmarkId ? bms.get(r.bookmarkId) : undefined;
-    if (bm && bm.space !== r.space) { r.space = bm.space; moved = true; }
+    if (!bm || bm.space === r.space) continue;
+    const toFav = bm.space === FAVORITES, fromFav = r.space === FAVORITES;
+    r.space = bm.space;
+    moved = true;
+    if (toFav || fromFav) await chrome.tabs.update(Number(id), { pinned: toFav }).catch(() => {});
   }
 
   // 4) 表示中のスペースが消えたウィンドウは、先頭のスペースへ
@@ -65,12 +70,15 @@ export async function syncBookmarks() {
 
 /** 今日のタブをブックマークにしたとき（ドラッグ）: タブとブックマークを紐付ける */
 export async function bindTab(tabId: number, bookmarkId: string) {
-  const bm = indexBookmarks(await getSpaceTrees()).get(bookmarkId);
+  const d = await getSpacesData();
+  const bm = indexBookmarks(d.spaces, d.favorites).get(bookmarkId);
   if (!bm) return;
   const tabs = await getLocal('tabs');
   const r = tabs[String(tabId)];
   tabs[String(tabId)] = { ...r, space: bm.space, bookmarkId, originalUrl: bm.url, lastActive: r?.lastActive ?? Date.now() };
   await setLocal('tabs', tabs);
+  // Favorites に入れたタブは固定タブにする
+  if (bm.space === FAVORITES) await chrome.tabs.update(tabId, { pinned: true }).catch(() => {});
 }
 
 /** タブを別のスペースへ移す（右クリック・ドラッグ） */

@@ -2,7 +2,7 @@
 export type DragItem =
   | { kind: 'bookmark' | 'folder'; id: string }
   | { kind: 'tab'; tabId: number; url?: string; title?: string }
-  | { kind: 'space'; id: string; index: number };
+  | { kind: 'space'; id: string; /** Spaces フォルダの中での位置（お気に入りも数える） */ index: number };
 
 export type DropPos = 'before' | 'after' | 'into';
 

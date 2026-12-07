@@ -51,9 +51,13 @@ export function flattenSpace(space: TreeNode, opt: TreeOptions): Row[] {
   return rows;
 }
 
-/** ブックマークID → 所属スペース名と URL（再起動後の結び直しなど） */
-export function indexBookmarks(spaces: readonly TreeNode[]): Map<string, { space: string; url: string }> {
+/** Favorites（Spaces 直下のブックマーク）のスペース名。どのスペースにも属さない印 */
+export const FAVORITES = '';
+
+/** ブックマークID → 所属スペース名と URL（再起動後の結び直しなど）。Favorites は FAVORITES */
+export function indexBookmarks(spaces: readonly TreeNode[], favorites: readonly TreeNode[] = []): Map<string, { space: string; url: string }> {
   const out = new Map<string, { space: string; url: string }>();
+  for (const f of favorites) if (f.url !== undefined) out.set(f.id, { space: FAVORITES, url: f.url });
   const walk = (nodes: TreeNode[], space: string) => {
     for (const n of nodes) {
       if (n.url !== undefined) out.set(n.id, { space, url: n.url });

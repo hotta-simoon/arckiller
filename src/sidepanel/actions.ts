@@ -1,5 +1,6 @@
 // 右クリックメニューの中身（F-22）。行の種類ごとに組み立てる
 import { t } from '../lib/i18n';
+import type { BNode } from '../lib/bookmarks';
 import type { Row } from '../lib/logic/tree';
 import { bookmarkTab, copyUrl, createFolder, move, removeWithUndo } from './edit';
 import type { MenuItem } from './menu.svelte';
@@ -17,6 +18,7 @@ export function bookmarkMenu(r: Extract<Row, { kind: 'bookmark' }>, space: Space
     { label: t('open'), action: () => panel.openBookmark(r.id) },
     { label: t('copyUrl'), action: () => copyUrl(r.url) },
     { label: t('rename'), action: () => (panel.renaming = r.id) },
+    ...(panel.rootId ? [{ label: t('addToFavorites'), action: () => move(r.id, panel.rootId!) }] : []),
     ...moveToSpaceItem(space.name, (s) => move(r.id, s.id)),
     ...(isOpen ? [{ label: t('closeTab'), action: () => panel.closeBookmark(r.id) }] : []),
     { label: t('remove'), danger: true, action: () => removeWithUndo(r.id) },
@@ -37,6 +39,7 @@ export function tabMenu(tab: chrome.tabs.Tab, space: SpaceInfo): MenuItem[] {
   return [
     ...(tab.url ? [{ label: t('copyUrl'), action: () => copyUrl(tab.url!) }] : []),
     { label: t('bookmarkIt'), action: () => bookmarkTab(tab, space.id) },
+    ...(panel.rootId ? [{ label: t('addToFavorites'), action: () => bookmarkTab(tab, panel.rootId!) }] : []),
     ...moveToSpaceItem(space.name, (s) => panel.moveTabToSpace(tab.id!, s.name)),
     { label: t('closeTab'), action: () => chrome.tabs.remove(tab.id!) },
   ];
@@ -49,8 +52,21 @@ export function spaceMenu(space: SpaceInfo, pickColor: () => void): MenuItem[] {
     { label: t('rename'), action: () => (panel.renaming = space.id) },
     { label: t('newFolder'), action: async () => { const f = await createFolder(space.id); panel.renaming = f.id; } },
     { label: t('changeColor'), action: pickColor },
-    ...(i > 0 ? [{ label: t('moveLeft'), action: () => move(space.id, root, i - 1) }] : []),
-    ...(i < panel.spaces.length - 1 ? [{ label: t('moveRight'), action: () => move(space.id, root, i + 2) }] : []),
+    // Spaces フォルダにはお気に入りも並ぶので、隣のスペースの実際の位置を使う
+    ...(i > 0 ? [{ label: t('moveLeft'), action: () => move(space.id, root, panel.spaces[i - 1].node.index!) }] : []),
+    ...(i < panel.spaces.length - 1 ? [{ label: t('moveRight'), action: () => move(space.id, root, panel.spaces[i + 1].node.index! + 1) }] : []),
     { label: t('remove'), danger: true, action: () => removeWithUndo(space.id) },
+  ];
+}
+
+export function favoriteMenu(b: BNode, isOpen: boolean): MenuItem[] {
+  const target = panel.active;
+  return [
+    { label: t('open'), action: () => panel.openBookmark(b.id) },
+    { label: t('copyUrl'), action: () => copyUrl(b.url!) },
+    { label: t('rename'), action: () => (panel.renaming = b.id) },
+    ...(isOpen ? [{ label: t('closeTab'), action: () => panel.closeBookmark(b.id) }] : []),
+    ...(target ? [{ label: t('removeFromFavorites'), action: () => move(b.id, target.id) }] : []),
+    { label: t('remove'), danger: true, action: () => removeWithUndo(b.id) },
   ];
 }

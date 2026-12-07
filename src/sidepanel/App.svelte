@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import Header from './components/Header.svelte';
   import Footer from './components/Footer.svelte';
+  import Favorites from './components/Favorites.svelte';
   import SpaceView from './components/SpaceView.svelte';
   import SearchResults from './components/SearchResults.svelte';
   import Toast from './components/Toast.svelte';
@@ -76,6 +77,7 @@
 
 <div class="shell" style="--space:{panel.active?.color ?? 'var(--accent)'}">
   <Header bind:this={header} />
+  {#if panel.loaded}<Favorites />{/if}
   <main>
     {#if !panel.loaded}
       <p class="muted pad">…</p>

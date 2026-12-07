@@ -13,14 +13,14 @@
     e.preventDefault();
     hot = s.id;
   }
-  function drop(e: DragEvent, s: SpaceInfo, i: number) {
+  function drop(e: DragEvent, s: SpaceInfo) {
     const d = dnd.drag;
     hot = null;
     dnd.end();
     if (!d) return;
     e.preventDefault();
     if (d.kind === 'space') {
-      if (d.id !== s.id) move(d.id, s.node.parentId!, d.index < i ? i + 1 : i);
+      if (d.id !== s.id) move(d.id, s.node.parentId!, d.index < s.node.index! ? s.node.index! + 1 : s.node.index!);
     } else if (d.kind === 'tab') panel.moveTabToSpace(d.tabId, s.name);
     else move(d.id, s.id);
   }
@@ -37,8 +37,8 @@
     {#each spaces as s, i (s.id)}
       <button class="space" class:on={s.id === activeId} class:hot={hot === s.id} style="--c:{s.color}" onclick={() => onselect(s)}
         title="{s.name}（{i + 1}）" aria-label={s.name} aria-pressed={s.id === activeId}
-        draggable="true" ondragstart={(e) => dnd.start(e, { kind: 'space', id: s.id, index: i })} ondragend={() => { dnd.end(); hot = null; }}
-        ondragover={(e) => over(e, s)} ondragleave={() => (hot = null)} ondrop={(e) => drop(e, s, i)}></button>
+        draggable="true" ondragstart={(e) => dnd.start(e, { kind: 'space', id: s.id, index: s.node.index! })} ondragend={() => { dnd.end(); hot = null; }}
+        ondragover={(e) => over(e, s)} ondragleave={() => (hot = null)} ondrop={(e) => drop(e, s)}></button>
     {/each}
     <button class="icon" title={t('addSpace')} aria-label={t('addSpace')} onclick={add}>＋</button>
   </div>

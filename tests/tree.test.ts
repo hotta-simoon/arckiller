@@ -72,3 +72,10 @@ describe('guides', () => {
     expect(rows.find((r) => r.id === 'b3')?.guides).toEqual([]);
   });
 });
+
+describe('indexBookmarks with favorites', () => {
+  it('Favorites はスペース名が空', () => {
+    const m = indexBookmarks([space], [{ id: 'fav', title: 'Gmail', url: 'https://mail.google.com/' }]);
+    expect(m.get('fav')).toEqual({ space: '', url: 'https://mail.google.com/' });
+  });
+});

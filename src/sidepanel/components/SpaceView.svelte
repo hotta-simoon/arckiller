@@ -82,7 +82,7 @@
     border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); min-height: 30px; }
   .clear { font-size: 11px; padding: 1px 8px; border: 0; background: transparent; color: var(--muted); border-radius: 5px; }
   .clear:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
-  .item { display: flex; align-items: center; width: 100%; height: 32px; border-radius: 7px; color: var(--muted); font-size: 14px; }
+  .item { display: flex; align-items: center; width: 100%; height: 32px; border-radius: 7px; color: var(--muted); font-size: 12px; }
   .item:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
   .item.active { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--space) 16%, transparent); }
   .open { flex: 1; min-width: 0; height: 100%; display: flex; gap: 9px; align-items: center; padding: 0 10px;
@@ -93,6 +93,6 @@
     background: transparent; color: var(--muted); font-size: 16px; line-height: 1; visibility: hidden; }
   .item:hover .close, .item.active .close, .close:focus-visible { visibility: visible; }
   .close:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
-  .newtab { gap: 9px; padding: 0 10px; border: 0; background: transparent; text-align: left; font: inherit; font-size: 14px; }
+  .newtab { gap: 9px; padding: 0 10px; border: 0; background: transparent; text-align: left; font: inherit; font-size: 11px; }
   .newtab .plus { width: 16px; text-align: center; }
 </style>

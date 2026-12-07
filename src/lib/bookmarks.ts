@@ -21,10 +21,19 @@ export async function getSpacesRoot(create = false): Promise<BNode | null> {
 
 /** スペース（中身つき）。並び順＝スペースの順 */
 export async function getSpaceTrees(): Promise<BNode[]> {
+  return (await getSpacesData()).spaces;
+}
+
+/**
+ * Spaces フォルダの中身をまとめて読む。
+ * 直下のフォルダ＝スペース、直下のブックマーク＝Favorites（全スペース共通の固定ブックマーク、F-25）
+ */
+export async function getSpacesData(): Promise<{ rootId: string | null; spaces: BNode[]; favorites: BNode[] }> {
   const root = await getSpacesRoot();
-  if (!root) return [];
+  if (!root) return { rootId: null, spaces: [], favorites: [] };
   const [sub] = await chrome.bookmarks.getSubTree(root.id);
-  return (sub.children ?? []).filter((c) => !c.url);
+  const kids = sub.children ?? [];
+  return { rootId: root.id, spaces: kids.filter((c) => !c.url), favorites: kids.filter((c) => !!c.url) };
 }
 
 export async function getSpaceNames(): Promise<string[]> {

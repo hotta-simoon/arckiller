@@ -126,7 +126,7 @@
 <style>
   /* 字下げは1段 16px。フォルダの色は、▸ の色と、中身の左に引く縦線で表す（■のアイコンは使わない） */
   .row { --indent: 16px; position: relative; display: flex; align-items: center; height: 32px; border-radius: 7px;
-    padding-left: calc(var(--d) * var(--indent)); font-size: 14px; }
+    padding-left: calc(var(--d) * var(--indent)); font-size: 12px; }
   .row:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
   .label { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 9px; padding: 0 10px;
     border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-align: left; }

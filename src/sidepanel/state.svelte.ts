@@ -1,5 +1,5 @@
 // パネルの状態（Svelte 5 runes）。Chrome から読み直して持つだけで、書き込みは SW に頼む
-import { getSpaceTrees, type BNode } from '../lib/bookmarks';
+import { getSpacesData, type BNode } from '../lib/bookmarks';
 import { COLOR_CSS, defaultSpaceColor, isTabColor, type TabColor } from '../lib/colors';
 import { spaceOfTab } from '../lib/logic/assign';
 import { indexBookmarks } from '../lib/logic/tree';
@@ -14,6 +14,9 @@ export interface SpaceInfo { id: string; name: string; tabColor: TabColor; color
 class PanelState {
   windowId = $state<number | null>(null);
   spaces = $state.raw<SpaceInfo[]>([]);
+  /** お気に入り（Spaces フォルダ直下のブックマーク）と、Spaces フォルダの ID */
+  favorites = $state.raw<BNode[]>([]);
+  rootId = $state<string | null>(null);
   /** 表示中のスペース名。切り替え中は SW の完了を待たずに先に変える */
   activeName = $state<string | null>(null);
   /** スペース名 → そのスペースの、ブックマークに紐付いていないタブ（このウィンドウ）＝今日のタブ */
@@ -30,7 +33,7 @@ class PanelState {
   query = $state('');
   /** 全ウィンドウのタブ（検索用） */
   allTabs = $state.raw<chrome.tabs.Tab[]>([]);
-  hits = $derived<Hit[]>(this.query.trim() ? searchAll(this.spaces.map((s) => s.node), this.allTabs, this.query) : []);
+  hits = $derived<Hit[]>(this.query.trim() ? searchAll([{ id: 'favorites', title: t('favorites'), children: this.favorites }, ...this.spaces.map((s) => s.node)], this.allTabs, this.query) : []);
   /** 名前を編集中のブックマーク・フォルダ・スペースの ID */
   renaming = $state<string | null>(null);
   loaded = $state(false);
@@ -43,8 +46,8 @@ class PanelState {
   async refresh() {
     if (this.windowId === null) this.windowId = (await chrome.windows.getCurrent()).id ?? null;
     const windowId = this.windowId!;
-    const [trees, colors, expanded, windows, lastSpace, tabRecs, urlSpace, allTabs, groups, pendingDup] = await Promise.all([
-      getSpaceTrees(), getSync('colors'), getSync('expanded'), getLocal('windows'), getLocal('lastSpace'),
+    const [data, colors, expanded, windows, lastSpace, tabRecs, urlSpace, allTabs, groups, pendingDup] = await Promise.all([
+      getSpacesData(), getSync('colors'), getSync('expanded'), getLocal('windows'), getLocal('lastSpace'),
       getLocal('tabs'), getLocal('urlSpace'), chrome.tabs.query({}), chrome.tabGroups.query({ windowId }), getLocal('pendingDup'),
     ]);
     const tabs = allTabs.filter((t) => t.windowId === windowId);
@@ -52,7 +55,10 @@ class PanelState {
     this.pendingDup = pendingDup && tabs.some((t) => t.id === pendingDup.newTabId) ? pendingDup : null;
     this.colors = colors;
     this.expanded = expanded;
-    const bookmarks = indexBookmarks(trees);
+    const trees = data.spaces;
+    this.favorites = data.favorites;
+    this.rootId = data.rootId;
+    const bookmarks = indexBookmarks(trees, data.favorites);
     const byBookmark = new Map<string, chrome.tabs.Tab>();
     for (const t of allTabs) {
       const b = tabRecs[String(t.id)]?.bookmarkId;

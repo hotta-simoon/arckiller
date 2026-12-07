@@ -59,6 +59,10 @@ const ja = {
   backToBookmark: 'ブックマークのURLに戻す',
   swConnected: 'Service Worker 接続',
   swDisconnected: 'Service Worker に接続できません',
+  favorites: 'お気に入り',
+  addToFavorites: 'お気に入りに追加',
+  removeFromFavorites: 'お気に入りから外す',
+  dropToFavorites: 'ここにドロップしてお気に入りに追加',
 };
 type Dict = typeof ja;
 const en: Dict = {
@@ -121,6 +125,10 @@ const en: Dict = {
   backToBookmark: 'Back to the bookmarked URL',
   swConnected: 'Service worker connected',
   swDisconnected: 'Cannot reach the service worker',
+  favorites: 'Favorites',
+  addToFavorites: 'Add to Favorites',
+  removeFromFavorites: 'Remove from Favorites',
+  dropToFavorites: 'Drop here to add to Favorites',
 };
 
 const dicts = { ja, en };
