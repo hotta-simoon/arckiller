@@ -1,0 +1,21 @@
+:root {
+  --bg: #f6f6f4; --panel: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #e3e3e0;
+  --accent: #3b6cf6; --ok: #1f8a4c; --ng: #c8362f; --warn: #b7791f;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1b1d; --panel: #242427; --text: #ececee; --muted: #9a9aa0; --line: #343438;
+    --accent: #7c9cff; --ok: #4cc27f; --ng: #ff6b61; --warn: #e6b450; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; }
+/* 横スワイプでスペースを切り替えるため、ブラウザの「戻る」ジェスチャーを止める（技術検証2） */
+html, body { overscroll-behavior-x: none; }
+button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.muted { color: var(--muted); }
+.ok { color: var(--ok); } .ng { color: var(--ng); } .warn { color: var(--warn); }
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }

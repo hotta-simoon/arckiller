@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "ArcKiller",
+  "version": "0.1.0",
+  "description": "Arc-style spaces, folders and no duplicate tabs in the Chrome side panel.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuofl+u9a7T9JsTFXAb/TbG95/pFHHepxK5h3hi/5SiAogYfyPKa07fOKptcUMlyZv4DoEo6D1jdCHTJlhCUWFmV0V7l+LjGuUZdvm+Y6Ey0Z/FFUlvWPpavhedIQzlKopqp+b2ZCsMNmZxSf+wNJ+1aYywv7w7vr5XHg28Vq2PKxsIFTHHwimVi2lwVkff0CLMHoxAdnUM4r+YI2BTPDDAKg2Wy2qc9RRKZSb70CfguBrAoS2MD/myh4uQ/v625BNGH9QWQX0riNmjz/Fe/e6iGRy3COqK8w8ATxIDxwaGN+zGfcfSySAs7iblSNkl/mQYmU0SAC2LhEmzcm4Q2oNQIDAQAB",
+  "permissions": [
+    "sidePanel",
+    "bookmarks",
+    "tabs",
+    "tabGroups",
+    "storage",
+    "favicon"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open ArcKiller",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+S"
+      },
+      "description": "Open the side panel"
+    },
+    "focus-search": {
+      "suggested_key": {
+        "default": "Alt+K"
+      },
+      "description": "Search"
+    },
+    "next-space": {
+      "suggested_key": {
+        "default": "Alt+Period"
+      },
+      "description": "Next space"
+    },
+    "prev-space": {
+      "suggested_key": {
+        "default": "Alt+Comma"
+      },
+      "description": "Previous space"
+    },
+    "new-tab": {
+      "description": "New tab (at the end)"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
