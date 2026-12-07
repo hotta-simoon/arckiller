@@ -14,23 +14,36 @@
   const THRESHOLD = 50;
   /** 指を離した後の慣性スクロールで連続して切り替えないよう、イベントがこの時間途切れるまで待つ */
   const IDLE_MS = 180;
+  /** 慣性の途中で横の動きがこの回数続けて強まったら、新しいスワイプとみなす（慣性は弱まる一方なので） */
+  const RISING = 3;
 
   let area: HTMLDivElement;
   let acc = 0;
   let locked = false;
+  let prevAbs = 0;
+  let rising = 0;
   let idle: ReturnType<typeof setTimeout> | undefined;
 
   function onWheel(e: WheelEvent) {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // 縦スクロールはそのまま
     e.preventDefault(); // ブラウザの「戻る」を止める
     clearTimeout(idle);
-    idle = setTimeout(() => { acc = 0; locked = false; }, IDLE_MS);
-    if (locked) return;
+    idle = setTimeout(() => { acc = 0; locked = false; prevAbs = 0; rising = 0; }, IDLE_MS);
+    const abs = Math.abs(e.deltaX);
+    rising = abs > prevAbs && abs >= 4 ? rising + 1 : 0;
+    prevAbs = abs;
+    if (locked) {
+      // 切り替えた後の慣性は無視する。ただし続けてスワイプしたら、慣性が終わるのを待たずに受け付ける
+      if (rising < RISING) return;
+      locked = false;
+      acc = 0;
+    }
     acc += e.deltaX;
     if (Math.abs(acc) >= THRESHOLD) {
       panel.step(acc > 0 ? 1 : -1); // 指を左へ（deltaX>0）→ 次のスペース
       locked = true;
       acc = 0;
+      rising = 0;
     }
   }
 
