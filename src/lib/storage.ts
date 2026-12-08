@@ -6,6 +6,10 @@ export interface Settings {
   dedupe: DedupeMode;
   /** 重複を許すサイト（ホスト名。サブドメインも含む） */
   dedupeExclude: string[];
+  /** 表示方式。panel = Chrome のサイドパネル、window = 専用ウィンドウ（案A・既定） */
+  display: 'panel' | 'window';
+  /** 専用ウィンドウの幅（px） */
+  sidebarWidth: number;
 }
 
 /** 端末間で同期する（容量 100KB・1項目 8KB） */
@@ -38,6 +42,8 @@ export interface LocalSchema {
   pathById: Record<string, string>;
   /** 重複防止が「確認する」のとき、パネルに出す確認（F-16） */
   pendingDup: PendingDup | null;
+  /** 専用ウィンドウ方式: ブラウザの windowId → サイドバーの windowId */
+  sidebars: Record<string, number>;
 }
 
 export interface PendingDup {
@@ -52,7 +58,7 @@ export interface PendingDup {
 export const syncDefaults: SyncSchema = {
   colors: {},
   expanded: {},
-  settings: { dedupe: 'auto', dedupeExclude: [] },
+  settings: { dedupe: 'auto', dedupeExclude: [], display: 'window', sidebarWidth: 240 },
 };
 
 export const localDefaults: LocalSchema = {
@@ -62,6 +68,7 @@ export const localDefaults: LocalSchema = {
   urlSpace: {},
   pathById: {},
   pendingDup: null,
+  sidebars: {},
 };
 
 const clone = <T>(v: T): T => structuredClone(v);

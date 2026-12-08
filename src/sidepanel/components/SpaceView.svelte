@@ -53,10 +53,10 @@
     return () => area.removeEventListener('wheel', onWheel);
   });
 
-  const activate = (tab: chrome.tabs.Tab) => chrome.tabs.update(tab.id!, { active: true });
+  const activate = (tab: chrome.tabs.Tab) => chrome.tabs.update(tab.id!, { active: true }).then(() => panel.focusBrowser());
   const close = (tab: chrome.tabs.Tab) => chrome.tabs.remove(tab.id!);
   // タブバーの最後尾に開く（index は Chrome がタブ数までに丸める）
-  const newTab = () => chrome.tabs.create({ windowId: panel.windowId ?? undefined, index: 10_000, active: true });
+  const newTab = () => chrome.tabs.create({ windowId: panel.windowId ?? undefined, index: 10_000, active: true }).then(() => panel.focusBrowser());
 </script>
 
 <div class="viewport" bind:this={area}>

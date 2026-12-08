@@ -11,8 +11,13 @@ import { toasts } from './toast.svelte';
 
 export interface SpaceInfo { id: string; name: string; tabColor: TabColor; color: string; node: BNode }
 
+/** 専用ウィンドウ方式では、対になるブラウザの windowId を URL で受け取る（?win=123） */
+const pairedWindow = Number(new URLSearchParams(location.search).get('win')) || null;
+
 class PanelState {
-  windowId = $state<number | null>(null);
+  /** 専用ウィンドウ（サイドバー）として開いているか */
+  readonly inWindow = pairedWindow !== null;
+  windowId = $state<number | null>(pairedWindow);
   spaces = $state.raw<SpaceInfo[]>([]);
   /** お気に入り（Spaces フォルダ直下のブックマーク）と、Spaces フォルダの ID */
   favorites = $state.raw<BNode[]>([]);
@@ -135,7 +140,7 @@ class PanelState {
   openHit(h: Hit) {
     this.query = '';
     if (h.kind === 'bookmark') this.openBookmark(h.id);
-    else if (this.windowId !== null) send('focusTab', { tabId: h.tabId, windowId: this.windowId }).catch((e) => (this.error = String(e)));
+    else if (this.windowId !== null) send('focusTab', { tabId: h.tabId, windowId: this.windowId }).then(() => this.focusBrowser(), (e) => (this.error = String(e)));
   }
 
   moveTabToSpace(tabId: number, space: string) {
@@ -149,7 +154,11 @@ class PanelState {
 
   openBookmark(bookmarkId: string) {
     if (this.windowId === null) return;
-    send('openBookmark', { bookmarkId, windowId: this.windowId }).catch((e) => (this.error = String(e)));
+    send('openBookmark', { bookmarkId, windowId: this.windowId }).then(() => this.focusBrowser(), (e) => (this.error = String(e)));
+  }
+  /** 専用ウィンドウ方式: ページを開いたら、すぐ操作できるようブラウザ側を前に出す */
+  focusBrowser() {
+    if (this.inWindow && this.windowId !== null) chrome.windows.update(this.windowId, { focused: true }).catch(() => {});
   }
   closeBookmark(bookmarkId: string) {
     send('closeBookmark', { bookmarkId }).catch((e) => (this.error = String(e)));

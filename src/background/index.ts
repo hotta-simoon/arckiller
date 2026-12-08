@@ -4,11 +4,24 @@ import { answerDuplicate, checkDuplicate } from './dedupe';
 import { consumeFocusSearch, focusTab, requestFocusSearch, stepSpace } from './commands';
 import { bindTab, fixSpaceColors, moveTabToSpace, syncBookmarks } from './sync';
 import { closeBookmarkTabs, openBookmark, relinkBookmarks, setFolderColor } from './binding';
+import { applyDisplayMode, browserOf, closeStaleSidebars, getSettings, onBoundsChanged, onWindowRemoved, openSidebar, toggleSidebar } from './sidebar';
+import { getLocal, type Settings } from '../lib/storage';
 import { closeTabs, forgetTab, initWindow, onActivated, onUrlChanged, recordTab, relinkAll, reopenTabs, setSpaceColor, switchSpace } from './spaces';
 
 const startedAt = Date.now();
 
-chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+// ツールバーのボタン: サイドパネル方式なら Chrome がパネルを開く。専用ウィンドウ方式ならここで開閉する
+let display: Settings['display'] = 'panel';
+const loadDisplay = () => getSettings().then((s) => { display = s.display; });
+loadDisplay().then(applyDisplayMode);
+chrome.storage.onChanged.addListener((ch, area) => {
+  if (area !== 'sync' || !ch.settings) return;
+  const prev = display;
+  loadDisplay().then(() => { if (display !== prev) serial(applyDisplayMode); });
+});
+chrome.action.onClicked.addListener((tab) => { if (tab.windowId !== undefined) serial(() => toggleSidebar(tab.windowId)); });
+chrome.windows.onBoundsChanged.addListener((w) => serial(() => onBoundsChanged(w)));
+chrome.windows.onRemoved.addListener((id) => serial(() => onWindowRemoved(id)));
 
 let queue: Promise<unknown> = Promise.resolve();
 /** 書き込みが重ならないよう、処理を順番に実行する */
@@ -21,6 +34,7 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 // ---- タブ・ウィンドウの監視 ----
 chrome.runtime.onStartup.addListener(() => {
   // 復元直後はタブがまだ揃っていないことがあるので少し待つ
+  serial(closeStaleSidebars);
   setTimeout(() => serial(async () => { await relinkAll(); await relinkBookmarks(); await syncBookmarks(); }), 3000);
 });
 chrome.windows.onCreated.addListener((w) => { if (w.id !== undefined) serial(() => initWindow(w.id!)); });
@@ -49,13 +63,24 @@ chrome.tabs.onActivated.addListener(({ tabId, windowId }) => {
 });
 
 // ---- ショートカット ----
-chrome.commands.onCommand.addListener((command, tab) => {
-  const windowId = tab?.windowId;
-  if (windowId === undefined) return;
-  if (command === 'focus-search') {
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  const own = tab?.windowId;
+  if (own === undefined) return;
+  if (command === 'focus-search' && display === 'panel') {
     // ユーザー操作の直後でないと開けないので、await より前に呼ぶ
-    chrome.sidePanel.open({ windowId }).catch(() => {});
-    requestFocusSearch(windowId);
+    chrome.sidePanel.open({ windowId: own }).catch(() => {});
+    requestFocusSearch(own);
+    return;
+  }
+  // サイドバー（専用ウィンドウ）にいるときは、対になるブラウザのウィンドウを操作する
+  const windowId = await browserOf(own);
+  if (command === 'focus-search') {
+    serial(async () => {
+      requestFocusSearch(windowId); // 開いたばかりのサイドバーが起動時に受け取れるよう、先に置く
+      const sid = (await getLocal('sidebars'))[String(windowId)];
+      if (sid === undefined) await openSidebar(windowId);
+      else await chrome.windows.update(sid, { focused: true });
+    });
   } else if (command === 'next-space') serial(() => stepSpace(windowId, 1));
   else if (command === 'prev-space') serial(() => stepSpace(windowId, -1));
   else if (command === 'new-tab') chrome.tabs.create({ windowId, index: 10_000, active: true });

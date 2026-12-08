@@ -1,4 +1,5 @@
 // スペースの切り替え（F-04・F-06）と、タブ ⇔ スペースの記録。技術検証3の処理を移植したもの
+import { isOwnUrl } from './sidebar';
 import { getSpaceNames } from '../lib/bookmarks';
 import { defaultSpaceColor, isTabColor, type TabColor } from '../lib/colors';
 import { spaceOfTab } from '../lib/logic/assign';
@@ -35,7 +36,7 @@ export async function activeSpaceOf(windowId: number): Promise<string | undefine
  * 作った処理が先に記録しているので上書きしない。
  */
 export async function recordTab(tab: Tab, space?: string) {
-  if (tab.id === undefined || tab.pinned) return;
+  if (tab.id === undefined || tab.pinned || isOwnUrl(tab.url || tab.pendingUrl)) return;
   const s = await loadTabState();
   if (s.tabs[String(tab.id)]) return;
   const sp = space ?? (await activeSpaceOf(tab.windowId));
@@ -157,7 +158,7 @@ async function switchSpaceOnce(windowId: number, space: string): Promise<{ ms: n
  */
 export async function onActivated(tabId: number, windowId: number, prevTabId: number | undefined) {
   const tab = await chrome.tabs.get(tabId).catch(() => null);
-  if (!tab || tab.pinned) return;
+  if (!tab || tab.pinned || isOwnUrl(tab.url || tab.pendingUrl)) return;
   const tabs = await getLocal('tabs');
   if (tabs[String(tabId)]) { tabs[String(tabId)].lastActive = Date.now(); await setLocal('tabs', tabs); }
   const [sp, active] = await Promise.all([spaceOf(tab), activeSpaceOf(windowId)]);
@@ -193,6 +194,8 @@ export async function relinkAll() {
 
 /** 新しいウィンドウは直前のスペースで始める（F-05） */
 export async function initWindow(windowId: number) {
+  const w = await chrome.windows.get(windowId).catch(() => null);
+  if (w?.type !== 'normal') return; // サイドバー（専用ウィンドウ）などは対象外
   const [windows, last] = await Promise.all([getLocal('windows'), getLocal('lastSpace')]);
   if (!last || windows[String(windowId)]) return;
   windows[String(windowId)] = last;

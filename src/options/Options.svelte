@@ -2,7 +2,7 @@
   // 設定ページ。M5 では重複防止（F-16・F-17）だけ。ショートカットなどは M7・M8 で足す
   import { onMount } from 'svelte';
   import { t } from '../lib/i18n';
-  import { getSync, setSync, type DedupeMode, type Settings } from '../lib/storage';
+  import { getSync, setSync, syncDefaults, type DedupeMode, type Settings } from '../lib/storage';
 
   let settings = $state<Settings | null>(null);
   let excludeText = $state('');
@@ -11,7 +11,7 @@
   const openShortcuts = () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
 
   onMount(async () => {
-    settings = await getSync('settings');
+    settings = { ...syncDefaults.settings, ...(await getSync('settings')) };
     excludeText = settings.dedupeExclude.join('\n');
     commands = await chrome.commands.getAll();
   });
@@ -28,6 +28,10 @@
     { value: 'auto', label: t('dedupeAuto'), note: t('dedupeAutoNote') },
     { value: 'ask', label: t('dedupeAsk'), note: t('dedupeAskNote') },
     { value: 'off', label: t('dedupeOff'), note: t('dedupeOffNote') },
+  ];
+  const displays: { value: Settings['display']; label: string; note: string }[] = [
+    { value: 'panel', label: t('displayPanel'), note: t('displayPanelNote') },
+    { value: 'window', label: t('displayWindow'), note: t('displayWindowNote') },
   ];
 </script>
 
@@ -47,6 +51,15 @@
     <p class="muted">{t('panelKeysNote')}</p>
   </section>
   {#if settings}
+    <section>
+      <h2>{t('displayTitle')}</h2>
+      {#each displays as m}
+        <label class="opt">
+          <input type="radio" name="display" value={m.value} bind:group={settings.display} onchange={save} />
+          <span><b>{m.label}</b><br /><span class="muted">{m.note}</span></span>
+        </label>
+      {/each}
+    </section>
     <section>
       <h2>{t('dedupeTitle')}</h2>
       <p class="muted">{t('dedupeLead')}</p>

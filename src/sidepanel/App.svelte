@@ -26,8 +26,8 @@
       if (m?.type === 'panel:focusSearch' && m.windowId === panel.windowId) header.focus();
     };
     chrome.runtime.onMessage.addListener(onMsg);
-    chrome.windows.getCurrent().then((w) =>
-      send('consumeFocusSearch', { windowId: w.id! }).then((yes) => { if (yes) setTimeout(() => header.focus(), 0); }, () => {}));
+    (panel.windowId !== null ? Promise.resolve(panel.windowId) : chrome.windows.getCurrent().then((w) => w.id!)).then((windowId) =>
+      send('consumeFocusSearch', { windowId }).then((yes) => { if (yes) setTimeout(() => header.focus(), 0); }, () => {}));
     return () => { off(); chrome.runtime.onMessage.removeListener(onMsg); };
   });
 
