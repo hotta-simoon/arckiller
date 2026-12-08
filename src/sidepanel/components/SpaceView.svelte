@@ -103,8 +103,8 @@
   .open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .open img { flex: none; }
   .close { flex: none; width: 26px; height: 26px; margin-right: 3px; padding: 0; border: 0; border-radius: 6px;
-    background: transparent; color: var(--muted); font-size: 16px; line-height: 1; visibility: hidden; }
-  .item:hover .close, .item.active .close, .close:focus-visible { visibility: visible; }
+    background: transparent; color: var(--muted); font-size: 16px; line-height: 1; display: none; }
+  .item:hover .close, .close:focus-visible { display: block; }
   .close:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
   .newtab { gap: 9px; padding: 0 10px; border: 0; background: transparent; text-align: left; font: inherit; font-size: 12px; }
   .newtab .plus { width: 16px; text-align: center; }

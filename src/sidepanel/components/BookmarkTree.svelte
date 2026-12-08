@@ -154,9 +154,10 @@
   .bm.open { color: var(--text); font-weight: 400; }
   .bm.active { background: color-mix(in srgb, var(--space) 16%, transparent); }
   .close { flex: none; width: 26px; height: 26px; margin-right: 3px; padding: 0; border: 0; border-radius: 6px;
-    background: transparent; color: var(--muted); font-size: 16px; line-height: 1; visibility: hidden; }
-  .row:hover .close, .bm.active .close, .close:focus-visible { visibility: visible; }
-  .close.back { visibility: visible; font-size: 15px; margin-right: 0; }
+    background: transparent; color: var(--muted); font-size: 16px; line-height: 1; display: none; }
+  /* ↺ と × はマウスを乗せたときだけ出す。隠れている間は場所も取らず、名前を広く見せる */
+  .row:hover .close, .close:focus-visible { display: block; }
+  .close.back { font-size: 15px; margin-right: 0; }
   .close:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
 
   /* ドロップ位置の目印 */
