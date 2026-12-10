@@ -4,6 +4,7 @@ import { COLOR_CSS, defaultSpaceColor, isTabColor, type TabColor } from '../lib/
 import { spaceOfTab } from '../lib/logic/assign';
 import { indexBookmarks } from '../lib/logic/tree';
 import { searchAll, type Hit } from '../lib/logic/search';
+import { parseUnread } from '../lib/logic/unread';
 import { send } from '../lib/messages';
 import { getLocal, getSync, setSync, watch, type PendingDup } from '../lib/storage';
 import { t } from '../lib/i18n';
@@ -28,6 +29,10 @@ class PanelState {
   todayBySpace = $state.raw<Map<string, chrome.tabs.Tab[]>>(new Map());
   /** ブックマークID → 紐付いたタブ（全ウィンドウ） */
   tabByBookmark = $state.raw<Map<string, chrome.tabs.Tab>>(new Map());
+  /** 未読のあるタブを含むスペース名（F-33。フッターの印） */
+  unreadSpaces = $state.raw<Set<string>>(new Set());
+  /** 未読のあるブックマークを中に持つフォルダの ID（閉じているフォルダに印を出す） */
+  unreadFolders = $state.raw<Set<string>>(new Set());
   /** パス → 色（スペースはタブグループの色名、フォルダはパレットの色名） */
   colors = $state.raw<Record<string, string>>({});
   /** パス → フォルダを開いているか */
@@ -87,6 +92,21 @@ class PanelState {
       if (sp) by.get(sp)!.push(t);
     }
     this.todayBySpace = by;
+    // 未読（F-33）: タブのタイトルから読んだ件数があるものに印を出す
+    const unreadBms = new Set([...byBookmark].filter(([, tab]) => parseUnread(tab.title)).map(([b]) => b));
+    const spacesWithUnread = new Set<string>();
+    for (const b of unreadBms) { const s = bookmarks.get(b)?.space; if (s) spacesWithUnread.add(s); }
+    for (const [s, list] of by) if (list.some((tab) => parseUnread(tab.title))) spacesWithUnread.add(s);
+    const folders = new Set<string>();
+    const walk = (n: BNode): boolean => {
+      let hit = false;
+      for (const c of n.children ?? []) hit = (c.url !== undefined ? unreadBms.has(c.id) : walk(c)) || hit;
+      if (hit) folders.add(n.id);
+      return hit;
+    };
+    if (unreadBms.size) trees.forEach(walk);
+    this.unreadSpaces = spacesWithUnread;
+    this.unreadFolders = folders;
     // 切り替え中は、SW がまだ書き終えていない古い値で表示を戻さない
     if (!this.switching) {
       const saved = windows[String(windowId)] ?? lastSpace;

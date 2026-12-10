@@ -9,6 +9,7 @@
   import { bookmarkTab, createFolder, move } from '../edit';
   import { menu } from '../menu.svelte';
   import { panel, type SpaceInfo } from '../state.svelte';
+  import Icon from './Icon.svelte';
   import RenameInput from './RenameInput.svelte';
 
   let { space }: { space: SpaceInfo } = $props();
@@ -80,6 +81,7 @@
           <button class="label" data-nav onclick={() => panel.toggleFolder(r.path)}>
             <span class="chev" class:open={r.expanded}>›</span>
             <span class="t">{r.title}</span>
+            {#if !r.expanded && panel.unreadFolders.has(r.id)}<span class="dot" aria-label="unread"></span>{/if}
             {#if !r.expanded && r.count}<span class="count">{r.count}</span>{/if}
           </button>
         {/if}
@@ -105,7 +107,7 @@
           <RenameInput id={r.id} value={r.title} />
         {:else}
           <button class="label" data-nav onclick={() => panel.openBookmark(r.id)} title={r.url}>
-            <img src={faviconUrl(r.url)} alt="" width="16" height="16" /><span class="t">{r.title}</span>
+            <Icon url={r.url} {tab} /><span class="t">{r.title}</span>
           </button>
           {#if tab && tab.url && tab.url !== r.url}
             <!-- ブックマークから別のページへ移ったら、元の URL に戻せる（F-11） -->
@@ -148,6 +150,8 @@
   .folder:not(.sub) { background: color-mix(in srgb, var(--c) 14%, transparent); margin-top: 6px; }
   .folder:not(.sub):first-child { margin-top: 0; }
   .folder:not(.sub):hover { background: color-mix(in srgb, var(--c) 22%, transparent); }
+  .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #e5484d; margin-left: auto; }
+  .dot + .count { margin-left: 6px; }
   .count { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 400; }
 
   .bm { color: var(--muted); }

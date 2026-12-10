@@ -1,13 +1,14 @@
 <script lang="ts">
   // お気に入り（F-25）。Spaces フォルダ直下のブックマークを、スペースに関係なく上部にアイコンで並べる。
   // 開いたタブは Chrome の固定タブになる。ドラッグで並べ替え、ブックマークやタブを落とすと追加
-  import { faviconUrl, type BNode } from '../../lib/bookmarks';
+  import type { BNode } from '../../lib/bookmarks';
   import { t } from '../../lib/i18n';
   import { favoriteMenu } from '../actions';
   import { dnd } from '../dnd.svelte';
   import { bookmarkTab, move } from '../edit';
   import { menu } from '../menu.svelte';
   import { panel } from '../state.svelte';
+  import Icon from './Icon.svelte';
   import RenameInput from './RenameInput.svelte';
 
   let hot = $state<{ id: string; side: 'before' | 'after' } | 'end' | null>(null);
@@ -61,7 +62,7 @@
         oncontextmenu={(e) => menu.show(e, favoriteMenu(b, !!tab))}
         draggable="true" ondragstart={(e) => dnd.start(e, { kind: 'bookmark', id: b.id })} ondragend={() => { dnd.end(); hot = null; }}
         ondragover={(e) => overTile(e, b)} ondrop={(e) => drop(e, b)}>
-        <img src={faviconUrl(b.url ?? '', 32)} alt="" width="20" height="20" />
+        <span class="ico"><Icon url={b.url ?? ''} {tab} size={20} /></span>
       </button>
     {/each}
   </div>
@@ -79,8 +80,8 @@
   .hint { font-size: 11px; color: var(--muted); }
   .tile { position: relative; display: flex; align-items: center; justify-content: center; height: 44px; padding: 0;
     border: 0; border-radius: 10px; background: color-mix(in srgb, var(--text) 6%, transparent); }
-  .tile img { opacity: 0.55; filter: grayscale(0.4); transition: opacity 0.15s; }
-  .tile.open img { opacity: 1; filter: none; }
+  .tile .ico { display: inline-flex; opacity: 0.55; filter: grayscale(0.4); transition: opacity 0.15s; }
+  .tile.open .ico { opacity: 1; filter: none; }
   .tile:hover { background: color-mix(in srgb, var(--text) 11%, transparent); }
   .tile.active { background: color-mix(in srgb, var(--panel) 85%, var(--space)); box-shadow: 0 1px 3px rgb(0 0 0 / 0.15),
     inset 0 0 0 1px color-mix(in srgb, var(--space) 45%, transparent); }

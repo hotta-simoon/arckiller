@@ -1,12 +1,12 @@
 <script lang="ts">
   // スペースを横に並べ、トラックパッドの横スワイプで隣へ切り替える（F-04）
   import { onMount } from 'svelte';
-  import { faviconUrl } from '../../lib/bookmarks';
   import { t } from '../../lib/i18n';
   import { tabMenu } from '../actions';
   import { dnd } from '../dnd.svelte';
   import { menu } from '../menu.svelte';
   import { panel } from '../state.svelte';
+  import Icon from './Icon.svelte';
   import BookmarkTree from './BookmarkTree.svelte';
   import SpaceHeader from './SpaceHeader.svelte';
 
@@ -76,7 +76,7 @@
             ondragstart={(e) => dnd.start(e, { kind: 'tab', tabId: tab.id!, url: tab.url, title: tab.title })} ondragend={() => dnd.end()}
             oncontextmenu={(e) => menu.show(e, tabMenu(tab, s))}>
             <button class="open" data-nav onclick={() => activate(tab)} title={tab.url}>
-              <img src={faviconUrl(tab.url ?? '')} alt="" width="16" height="16" /><span>{tab.title || tab.url}</span>
+              <Icon url={tab.url ?? ''} {tab} /><span>{tab.title || tab.url}</span>
             </button>
             <button class="close" onclick={() => close(tab)} title={t('closeTab')} aria-label={t('closeTab')}>×</button>
           </div>
@@ -101,7 +101,6 @@
   .open { flex: 1; min-width: 0; height: 100%; display: flex; gap: 9px; align-items: center; padding: 0 10px;
     border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-align: left; }
   .open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .open img { flex: none; }
   .close { flex: none; width: 26px; height: 26px; margin-right: 3px; padding: 0; border: 0; border-radius: 6px;
     background: transparent; color: var(--muted); font-size: 16px; line-height: 1; display: none; }
   .item:hover .close, .close:focus-visible { display: block; }

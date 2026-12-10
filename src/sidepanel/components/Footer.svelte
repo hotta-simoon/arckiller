@@ -35,7 +35,7 @@
 <footer>
   <div class="spaces">
     {#each spaces as s, i (s.id)}
-      <button class="space" class:on={s.id === activeId} class:hot={hot === s.id} style="--c:{s.color}" onclick={() => onselect(s)}
+      <button class="space" class:on={s.id === activeId} class:hot={hot === s.id} class:unread={panel.unreadSpaces.has(s.name)} style="--c:{s.color}" onclick={() => onselect(s)}
         title="{s.name}（{i + 1}）" aria-label={s.name} aria-pressed={s.id === activeId}
         draggable="true" ondragstart={(e) => dnd.start(e, { kind: 'space', id: s.id, index: s.node.index! })} ondragend={() => { dnd.end(); hot = null; }}
         ondragover={(e) => over(e, s)} ondragleave={() => (hot = null)} ondrop={(e) => drop(e, s)}></button>
@@ -50,6 +50,10 @@
   .spaces { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .space { width: 14px; height: 14px; padding: 0; border-radius: 50%; border: 2px solid transparent;
     background: color-mix(in srgb, var(--c) 45%, transparent); }
+  .space { position: relative; }
+  /* 未読のあるスペース（F-33）: 右上に赤い点 */
+  .space.unread::after { content: ''; position: absolute; top: -4px; right: -4px; width: 7px; height: 7px; border-radius: 50%;
+    background: #e5484d; box-shadow: 0 0 0 1.5px var(--bg); }
   .space.on { background: var(--c); border-color: color-mix(in srgb, var(--c) 40%, var(--text)); }
   .space.hot { transform: scale(1.5); border-color: var(--accent); }
   .icon { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted);
